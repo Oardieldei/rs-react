@@ -48,3 +48,44 @@
 - **Decision & justification:** Unchanged; minor cleanup noted (rename `SearchProps` in `Header` to `HeaderProps` to avoid confusion).
 - **Concepts explained:** lifting state up (common parent holds the value, passes it down as props, passes a setter-callback down); pre-push hook runs tests, starter smoke test expects a heading.
 - **TODO:** Fetch coordinates by city name from Open-Meteo geocoding in `Main` (temporary console output), then weather by coordinates.
+
+## 2026-12-10 — CI failure diagnosed: coverage below 80%
+
+- **Did:** GitHub CI failed on push (email report). Reproduced locally with the same steps as `.github/workflows/ci.yml`: lint, format check and build pass; `pnpm coverage` fails — statements/lines 77.77% vs required 80% (tests themselves pass 1/1). Uncovered: `Search.tsx` submit/change handlers (lines 12–18, 22).
+- **Options considered:** none — diagnosis only. Fix is adding a small behavior test for `Search` (type a city, submit, expect `onSearch` called), which is part of Feature 8 work anyway. Lowering the coverage threshold was not considered.
+- **Decision & justification:** Unresolved (not student's call) — student to write the test; recorded here so the red CI has an honest trail.
+- **Concepts explained:** CI runs lint/format/coverage/build on every push; coverage gate threshold; the Node 20 deprecation line in the email is only a warning.
+- **TODO:** Student adds `Search` test to lift coverage ≥80%, then push; afterwards continue with the API slice.
+
+## 2026-12-10 — Props chain vs Context for the search input
+
+- **Did:** No code change; student decided the searched-city value keeps travelling by props (`Page` → `Header` → `Search`).
+- **Options considered:** prop drilling vs `useContext` ("box"). Criteria given: how often the value changes (context re-renders all consumers on change), chain depth (two levels here), whether middlemen actually use the value. Reading pointed to: `docs/hooks.md` → _Basic Hooks_ → "Context in Hooks".
+- **Decision & justification:** Student chose prop drilling — "хук будет нагромождением без пользы" (context would be over-engineering for a fast-changing value over a two-level chain).
+- **Concepts explained:** prop drilling vs context box (`createContext` + Provider + `useContext`); context suits infrequently changing shared data.
+- **Skills used:** /explain
+- **TODO:** API slice — fetch coordinates by city name in `Main`, then weather; plus the deferred `Search` test for coverage.
+
+## 2026-12-10 — Geocoding fetch in Main (console stage)
+
+- **Did:** Student added `src/api/cityApi.ts` (`getCityInfo`: typed geocoding response, `response.ok` check) and a `useEffect` in `Main` keyed on `city` (guards empty input) that logs the geocoding result to the console.
+- **Options considered:** n/a — first fetch slice; separation into an api module was the student's choice.
+- **Decision & justification:** Unchanged; review notes: URL should use `encodeURIComponent` for names with spaces/symbols, and `&language=ru` was suggested for Russian names in the response (student omitted it — names come back in English).
+- **Concepts explained:** fetch in an effect reacting to prop change; empty-value guard; stale-response protection deferred to the real weather-display slice (Feature 6 criteria).
+- **TODO:** Weather request by coordinates, then loading/error UI states; deferred `Search` test for coverage.
+
+## 2026-12-10 — Effect cleanup strategy: ignore stale responses
+
+- **Did:** Student chose how effects handle stale fetch responses; implementation is the next step. Also fixed earlier review notes in `cityApi.ts`: `encodeURIComponent` on the city name and `&language=ru` when the query contains Cyrillic.
+- **Options considered:** (1) ignore stale responses via a per-effect-run flag checked after `await`; (2) abort requests with `AbortController` (real cancellation, needs signal plumbing). Criteria: wasted traffic vs code complexity. Reading pointed to: `docs/hooks.md` → _Basic Hooks_ → `useEffect` (cleanup).
+- **Decision & justification:** Student chose ignoring — "Трафик будет съедаться минимально, а лишнее нагромождение помешает моему обучению".
+- **Concepts explained:** effect cleanup function runs before re-run/unmount; the ignore flag must live inside the effect so each run has its own; errors from ignored requests should also be dropped.
+- **TODO:** Student adds the ignore flag to the `Main` effect; then weather request by coordinates.
+
+## 2026-12-10 — Ignore-flag cleanup implemented in Main
+
+- **Did:** Student implemented the chosen stale-response protection in `Main`: `let ignore = false` inside the effect, checked after `await` in both `try` and `catch`, cleanup flips it to `true`. Fixes to `cityApi.ts` (URL encoding, `language=ru` for Cyrillic queries) included.
+- **Options considered:** n/a — implementation of the previous entry's decision.
+- **Decision & justification:** Unchanged (ignore stale responses). Student explained the mechanism back correctly: each effect run checks its own `ignore`; the next effect's start triggers the previous effect's cleanup, which flips the previous run's variable.
+- **Concepts explained:** per-effect-run closure over the flag variable; React runs cleanup before re-running the effect; the sync effect returns cleanup immediately while the async load continues in the background.
+- **TODO:** Weather request by coordinates (loading/error UI afterwards); deferred `Search` test for CI coverage.

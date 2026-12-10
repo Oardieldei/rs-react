@@ -40,3 +40,11 @@
 - **Decision & justification:** Slice accepted as built; `onSearch` prop is the seam for lifting the searched city to the parent (next slice).
 - **Concepts explained:** controlled input; why plain `let` variables don't persist across renders.
 - **TODO:** Thread searched city from `Search` up to `Page` state, then connect fetch (Open-Meteo: name → coordinates → weather).
+
+## 2026-12-10 — City lifted to Page, shown in Main; state pushed
+
+- **Did:** Student pushed the skeleton to GitHub. Searched city now flows `Search` → `Header` (forwards `onSearch`) → `Page` (`useState` on the city string) → `Main` (receives `city` prop, shows it when non-empty). `Main` also renders the «Weather Dashboard» heading, which satisfies the starter smoke test.
+- **Options considered:** n/a — implementation of the agreed slice; `Page` holds the searched-city state as the common parent of `Header` and `Main`.
+- **Decision & justification:** Unchanged; minor cleanup noted (rename `SearchProps` in `Header` to `HeaderProps` to avoid confusion).
+- **Concepts explained:** lifting state up (common parent holds the value, passes it down as props, passes a setter-callback down); pre-push hook runs tests, starter smoke test expects a heading.
+- **TODO:** Fetch coordinates by city name from Open-Meteo geocoding in `Main` (temporary console output), then weather by coordinates.

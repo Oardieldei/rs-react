@@ -3,7 +3,7 @@ interface GeocodingResponse {
 }
 
 function isRussianText(text: string): boolean {
-  return /[а-яё]/i.test(text);
+  return /[а-яё]/iu.test(text);
 }
 
 export async function getCityInfo(cityName: string): Promise<GeocodingResponse> {

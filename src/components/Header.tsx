@@ -1,10 +1,16 @@
 import Button from './Button';
 import Search from './Search';
 
-const Header = () => {
+interface HeaderProps {
+  onSearch?: (query: string) => void;
+}
+
+const Header = (props: HeaderProps) => {
+  const { onSearch } = props;
+
   return (
     <header className="header">
-      <Search />
+      <Search onSearch={onSearch} />
       <Button className="change_temp__button">°C</Button>
       <Button className="error__button">Error</Button>
     </header>

@@ -24,3 +24,19 @@
 - **Decision & justification:** Skeleton accepted as-is; fill in slice by slice.
 - **Concepts explained:** composition (App → Page → blocks), semantic tags; correct command is `pnpm format:fix` to write formatting (`pnpm format` only checks).
 - **TODO:** Wire search input (controlled) + submit; then fetch with loading/error states.
+
+## 2026-12-10 — Note: scope of the reducer decision
+
+- **Did:** Clarified with student that `useReducer` covers only the saved-locations collection; the search input text is a single simple value managed with `useState` (as required by `docs/TASK.md` Feature 2). Student asked whether a plain `let` variable changed via `onChange` would work — explained it would not: the component is rebuilt on each render, so a plain variable resets and loses the typed text; state is the memory that survives re-renders.
+- **Options considered:** n/a — clarification, not a new decision.
+- **Decision & justification:** Unchanged (see 2026-12-09 entry). Student set the Search button `type="submit"`; remaining for this slice: controlled input + form `onSubmit` preventing page reload.
+- **Concepts explained:** scope of `useReducer` vs `useState`; why component-local plain variables don't persist across renders.
+- **TODO:** Finish controlled input + submit handler, then fetch.
+
+## 2026-12-10 — Search form wired (controlled input + submit)
+
+- **Did:** Student made the search input controlled (`useState` + `value`/`onChange`), submit prevents page reload and calls optional `onSearch(query)` prop; temporary `console.log` to remove later. Button `type="submit"` already set earlier.
+- **Options considered:** slice defined in previous steps; student implemented handlers with explicit React event types.
+- **Decision & justification:** Slice accepted as built; `onSearch` prop is the seam for lifting the searched city to the parent (next slice).
+- **Concepts explained:** controlled input; why plain `let` variables don't persist across renders.
+- **TODO:** Thread searched city from `Search` up to `Page` state, then connect fetch (Open-Meteo: name → coordinates → weather).

@@ -14,8 +14,6 @@ const Search = ({ onSearch }: SearchProps) => {
     if (onSearch) {
       onSearch(query);
     }
-
-    console.log(query);
   };
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {

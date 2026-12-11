@@ -1,5 +1,10 @@
 interface GeocodingResponse {
-  results?: Array<{ name: string; latitude: number; longitude: number; country?: string }>;
+  results?: Array<{
+    name: string;
+    latitude: number;
+    longitude: number;
+    country?: string;
+  }>;
 }
 
 function isRussianText(text: string): boolean {

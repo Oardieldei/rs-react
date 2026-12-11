@@ -89,3 +89,11 @@
 - **Decision & justification:** Unchanged (ignore stale responses). Student explained the mechanism back correctly: each effect run checks its own `ignore`; the next effect's start triggers the previous effect's cleanup, which flips the previous run's variable.
 - **Concepts explained:** per-effect-run closure over the flag variable; React runs cleanup before re-running the effect; the sync effect returns cleanup immediately while the async load continues in the background.
 - **TODO:** Weather request by coordinates (loading/error UI afterwards); deferred `Search` test for CI coverage.
+
+## 2026-12-10 — Weather fetched and assembled; displayed next
+
+- **Did:** Student added `weatherApi.ts` (typed weather response), guarded missing geocoding result (throws «Город не найден») and missing `current_weather` (throws «Погода не дошла») so types narrow correctly, and assembled one clean object (name, country, temperature, windspeed, weathercode) logged to console. Ignore-flag checks cover both success and error paths.
+- **Options considered:** Assembling a single domain object vs passing raw API responses up — student proposed assembly; default units are °C / km/h, `temperature_unit` comes with the units toggle later; `weathercode` numbers will map to human words in UI.
+- **Decision & justification:** Student's assembly proposal accepted — "потом будет проще с таким объектом работать".
+- **Concepts explained:** array access `results[0]` + narrowing guards make types legal; WMO weathercode meanings (0 clear, 1–3 cloudy, 61 rain, 71 snow, 95 storm).
+- **TODO:** Put assembled object into state and render it in `Main`; then loading indicator + human-readable error (Feature 3); deferred `Search` test for CI coverage.

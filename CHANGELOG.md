@@ -113,3 +113,35 @@
 - **Decision & justification:** Unchanged; CI coverage remains below 80% by student's earlier choice to defer the `Search` test.
 - **Concepts explained:** pre-commit (lint+format) vs pre-push (tests) vs CI (all + coverage gate) checks.
 - **TODO:** `pnpm format:fix`, commit, push; then loading/error UI (Feature 3) and the deferred `Search` test.
+
+## 2026-12-11 — Extract weather fetch into a custom hook
+
+- **Did:** Decision recorded; implementation next. Background: `Main` passes lint with a max-lines warning (67 > 50); its effect holds the whole fetch chain.
+- **Options considered:** keep fetch inline in `Main`, vs extract into a custom hook (e.g. `useWeather`). Criteria given: the same fetch+refetch logic is needed per saved item (Features 4/6), hook testability in isolation, component size. Reading pointed to: `docs/hooks.md` → _Custom Hooks_.
+- **Decision & justification:** Student chose extraction — "переиспользуемая логика лучше" and wants to learn custom hooks.
+- **Concepts explained:** a custom hook is just a function named `use*` that calls other hooks inside — a way to move hook-using logic out of a component.
+- **TODO:** Student creates `useWeather` hook with current behavior (info only); then add loading/error states (Feature 3); deferred tests (student will write them after all logic is done).
+
+## 2026-12-11 — useWeather extraction done (pure move)
+
+- **Did:** Student moved the fetch chain into `src/hooks/useWeather.ts` (`useWeather(city)` returns `info`); `Main` shrank to calling the hook and rendering. Behavior unchanged. Format check clean; lint now only warns that `useWeather` itself is slightly over the max-lines limit (52 > 50) — non-blocking, loader extraction is future cleanup. Minor: error log text still says `Main.tsx` — to rename.
+- **Options considered:** n/a — implementation of the previous decision.
+- **Decision & justification:** Unchanged. Student's mental model confirmed: a custom hook is a plain `use*`-named function calling built-in hooks — "обёртка" for reuse/extraction.
+- **Concepts explained:** custom hook = function + built-in hooks inside; name prefix `use` is what permits hook calls.
+- **TODO:** Add loading/error states to the hook and render them in `Main` (Feature 3); rename stale log text; deferred tests.
+
+## 2026-12-11 — Loading/error states via useWeather (Feature 3)
+
+- **Did:** Student extended `useWeather` with `isLoading` and `error` states (set at effect start, cleared on success, error text from `err instanceof Error` check in `catch`, `finally` clears loading) and renders loading/error/info in `Main`. Hook now returns `{ info, isLoading, error }`.
+- **Options considered:** n/a — implementation of Feature 3; review notes: `console.error` still present (TASK requires clean console — remove), `setIsLoading(false)` duplicated in success branch and `finally` (harmless), `Main` destructures via intermediate variables (direct destructuring is cleaner).
+- **Decision & justification:** Unchanged; student's conceptual question resolved — the hook "returns multiple times" because React re-runs the component/hook function after every state change, each run returning the current box values (initial → loading → data/error), and the screen redraws to match.
+- **Concepts explained:** re-render cycle (state change → function re-runs → fresh return values → screen redraw); which hook returns what (`useWeather` returns the bundle, `useEffect` inside only triggers work); multiple `useState` boxes are normal.
+- **TODO:** Remove `console.error`; wire units toggle into fetch (`temperature_unit`); then saved-locations slice (Feature 4) with the logged `useReducer` decision; deferred tests.
+
+## 2026-12-11 — Derived isLoading (lint fix), welcome placeholder
+
+- **Did:** Student extracted the fetch chain into `src/api/getFullInfo.ts` (plain async function, no hooks; hook now only manages state), fixed the missing-`await` type error, removed stale `console.error`, and replaced stored `isLoading` with a derived value (`loadedCity` state set in success/error branches; `isLoading = city set && loadedCity !== city`) after oxlint `set-state-in-effect` blocked the commit. `setError(null)` moved into the success branch; `Main` mutually excludes loading/error/info and shows a welcome placeholder initially. Verified: lint clean, types/build/tests pass; `useWeather.ts` still needs `pnpm format:fix` before commit.
+- **Options considered:** storing `isLoading` + sync reset in effect (lint-rejected) vs deriving it from `loadedCity` during render — latter implemented. Promise `.then/.catch` vs async/await clarified as the same pattern in two notations.
+- **Decision & justification:** Unchanged architecture; the derived-loading shape is the lint-compliant expression of the same behavior.
+- **Concepts explained:** `set-state-in-effect` rule (no synchronous setState at effect start; derive during render, set in async callbacks); re-render returns fresh values each time; api functions vs hooks boundary (network-only logic = plain function).
+- **TODO:** `pnpm format:fix`, commit, push. Next slices: units toggle wiring, saved-locations with `useReducer` + `useLocalStorage`, Error Boundary; deferred tests.

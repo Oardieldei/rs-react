@@ -97,3 +97,19 @@
 - **Decision & justification:** Student's assembly proposal accepted — "потом будет проще с таким объектом работать".
 - **Concepts explained:** array access `results[0]` + narrowing guards make types legal; WMO weathercode meanings (0 clear, 1–3 cloudy, 61 rain, 71 snow, 95 storm).
 - **TODO:** Put assembled object into state and render it in `Main`; then loading indicator + human-readable error (Feature 3); deferred `Search` test for CI coverage.
+
+## 2026-12-11 — Weather object in state, rendered in Main
+
+- **Did:** Student stored the assembled object in `useState<WeatherInfo | null>(null)` in `Main` and renders its fields when present; fixed the `country` type mismatch with `place.country ?? ''` (geocoding country is optional). In `catch`, info is reset to `null` — review noted this reset sits outside the `ignore` check, so a stale failed request could wipe fresh data; student to move it inside the guard.
+- **Options considered:** country as optional `country?: string` vs `?? ''` fallback — student chose the fallback.
+- **Decision & justification:** Object stored with `useState` (single value); `useReducer` remains reserved for the saved-locations collection per earlier decision. Student also worked out that destructuring names in `useState` are arbitrary — position (value, setter) is what matters.
+- **Concepts explained:** objects are stored/replaced whole (mutation doesn't trigger re-render; React compares references); `null` initial state means "nothing loaded yet"; type narrowing with `??`.
+- **TODO:** Loading indicator + human-readable error in `Main` (Feature 3); move `setInfo(null)` inside the ignore guard; deferred `Search` test for CI coverage.
+
+## 2026-12-11 — Catch guard fixed; pre-push check
+
+- **Did:** Student moved `setInfo(null)` inside the `ignore` check in `catch`. Verified locally: typecheck/build and tests pass; lint only warns (`Main` exceeds max lines per function — future custom-hook extraction candidate). Format check fails on `Main.tsx` — student to run `pnpm format:fix` before committing (pre-commit hook would block otherwise).
+- **Options considered:** n/a — verification step.
+- **Decision & justification:** Unchanged; CI coverage remains below 80% by student's earlier choice to defer the `Search` test.
+- **Concepts explained:** pre-commit (lint+format) vs pre-push (tests) vs CI (all + coverage gate) checks.
+- **TODO:** `pnpm format:fix`, commit, push; then loading/error UI (Feature 3) and the deferred `Search` test.

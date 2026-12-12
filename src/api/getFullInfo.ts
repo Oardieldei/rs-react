@@ -1,13 +1,13 @@
 import { getCityInfo } from './cityApi';
 import { getWeatherInfo } from './weatherApi';
 
-export async function getFullInfo(city: string) {
+export async function getFullInfo(city: string, tempType: boolean) {
   const geoData = await getCityInfo(city);
   const place = geoData.results?.[0];
 
   if (!place) throw new Error('Город не найден');
 
-  const weatherData = await getWeatherInfo(place.latitude, place.longitude);
+  const weatherData = await getWeatherInfo(place.latitude, place.longitude, tempType);
   const weather = weatherData.current_weather;
 
   if (!weather) throw new Error('Погода не дошла');

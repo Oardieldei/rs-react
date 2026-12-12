@@ -2,12 +2,13 @@ import useWeather from '../hooks/useWeather';
 
 interface MainProps {
   city: string;
+  tempType: boolean;
 }
 
 const Main = (props: MainProps) => {
-  const { city } = props;
+  const { city, tempType } = props;
 
-  const infoData = useWeather(city);
+  const infoData = useWeather(city, tempType);
   const info = infoData.info;
   const infoIsLoading = infoData.isLoading;
   const infoError = infoData.error;

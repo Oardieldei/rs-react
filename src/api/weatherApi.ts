@@ -9,8 +9,10 @@ interface WeatherResponse {
 export async function getWeatherInfo(
   latitude: number,
   longitude: number,
+  tempType: boolean,
 ): Promise<WeatherResponse> {
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current_weather=true`;
+  const tempTypeText = tempType ? '&temperature_unit=fahrenheit' : '';
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current_weather=true${tempTypeText}`;
 
   const response = await fetch(url);
 

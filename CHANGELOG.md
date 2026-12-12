@@ -145,3 +145,11 @@
 - **Decision & justification:** Unchanged architecture; the derived-loading shape is the lint-compliant expression of the same behavior.
 - **Concepts explained:** `set-state-in-effect` rule (no synchronous setState at effect start; derive during render, set in async callbacks); re-render returns fresh values each time; api functions vs hooks boundary (network-only logic = plain function).
 - **TODO:** `pnpm format:fix`, commit, push. Next slices: units toggle wiring, saved-locations with `useReducer` + `useLocalStorage`, Error Boundary; deferred tests.
+
+## 2026-12-12 — Units toggle wired (refetch on switch)
+
+- **Did:** Student wired the °C/°F button: `fahrenheit` state in `Page` → `Header` (label + click) and → `Main` → `useWeather(city, tempType)` → `getFullInfo`/`weatherApi` (`temperature_unit=fahrenheit`). First attempt didn't refetch on toggle because the effect depended only on `[city]`; fixed by adding `tempType` to deps and generalizing the loaded-marker to a combined key (`loadedFor = "city|tempType"`, derived `isLoading` compares against it).
+- **Options considered:** derived-loading key as one combined string vs two markers with `||` — student chose the combined key. Units persistence: task requires units stored per saved location (Feature 2/4 shape), not persisted globally; current-search units live in `useState`.
+- **Decision & justification:** Student chose the combined-string key — "он правильнее и надёжнее, а мне нужно учиться писать правильно".
+- **Concepts explained:** effect dependency array must include every input the fetch depends on (including units); loading derivation must key on the full request identity, not just the city.
+- **TODO:** Run `pnpm format:fix` (5 files), commit, push. Next: saved-locations slice (Feature 4, `useReducer` decision already logged) and the pending Error Boundary design decision; tests still deferred by student.

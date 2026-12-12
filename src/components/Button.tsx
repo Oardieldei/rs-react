@@ -1,14 +1,12 @@
-interface ButtonProps {
-  className?: string;
-  type?: React.ButtonHTMLAttributes<HTMLButtonElement>['type'];
-  children: string;
+interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  children: React.ReactNode;
 }
 
 const Button = (props: ButtonProps) => {
-  const { className = '', type = 'button', children } = props;
+  const { className = '', type = 'button', children, ...rest } = props;
 
   return (
-    <button className={`${className} button`} type={type}>
+    <button className={`${className} button`} type={type} {...rest}>
       {children}
     </button>
   );

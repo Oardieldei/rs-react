@@ -153,3 +153,19 @@
 - **Decision & justification:** Student chose the combined-string key — "он правильнее и надёжнее, а мне нужно учиться писать правильно".
 - **Concepts explained:** effect dependency array must include every input the fetch depends on (including units); loading derivation must key on the full request identity, not just the city.
 - **TODO:** Run `pnpm format:fix` (5 files), commit, push. Next: saved-locations slice (Feature 4, `useReducer` decision already logged) and the pending Error Boundary design decision; tests still deferred by student.
+
+## 2026-12-13 — Error Boundary design decided (Feature 7)
+
+- **Did:** Decision recorded; implementation next. Distinguished the two error kinds: network errors already handled (`catch` → UI text), render errors not yet — the Error button must crash a component during render so the boundary catches it (a bad-city fetch would not demo the boundary since `catch` intercepts it first).
+- **Options considered:** Boundary placement: around main content only / around whole app / per-block. Fallback: text only, text+buttons. Recovery: page reload vs in-place reset. Reading pointed to: `docs/README.md` → React Error Boundary link.
+- **Decision & justification:** Student chose boundary around the whole app — "для наглядности, чтобы это было похоже на реальную ошибку, а не на демонстрацию текста в блоке"; fallback = text + two buttons («обновить (ошибка)» / «обновить (успех)»); recovery via fixing state, not page reload.
+- **Concepts explained:** class-only component with `getDerivedStateFromError` + `componentDidCatch`; crash flag state must live above the boundary (in `Page`) since children unmount on catch; recovery needs both flag reset and boundary error cleared.
+- **TODO:** Student implements `ErrorBoundary` class + crash flag wiring; saved-locations slice (Feature 4) afterwards; tests still deferred.
+
+## 2026-12-13 — Error Boundary implemented (Feature 7)
+
+- **Did:** Student implemented `ErrorBoundary` (class component; `getDerivedStateFromError` + `componentDidCatch` logging) wrapping the whole app per the design decision, a separate `ErrorScreen` fallback with a single «Пофиксить» button (the redundant re-crash fallback button was dropped by student's own reasoning), crash flag `shouldThrow` in `Page` armed by the Header Error button and thrown during `Main` render, and recovery via boundary `handleReset` (calls `onReset` to lower the flag + clears own `hasError`). Verified locally: lint clean, typecheck/build and tests pass; formatting of the five touched files still needs `pnpm format:fix`.
+- **Options considered:** per earlier entry; implementation corrected two placements during review — throw must live in a boundary child (not in `Page` itself, which sits above the boundary), and `handleReset` is defined inside the boundary class (it needs both `props.onReset()` and own `setState`), passed down to `ErrorScreen`; direction of propagation clarified (Page → onReset down; handleReset internal, onFix/resetPage down to screen).
+- **Decision & justification:** Unchanged (whole-app boundary, heal-in-place). Student independently dropped the redundant fallback button after seeing it would do nothing.
+- **Concepts explained:** boundary catches only descendants; two distinct states (`shouldThrow` in Page vs `hasError` in class); children unmount on catch, ancestor state survives.
+- **TODO:** `pnpm format:fix`, commit, push. Next: saved-locations slice (Feature 4) with logged `useReducer` + `useLocalStorage` hook; tests still deferred by student.

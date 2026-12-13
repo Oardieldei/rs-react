@@ -3,15 +3,18 @@ import useWeather from '../hooks/useWeather';
 interface MainProps {
   city: string;
   tempType: boolean;
+  shouldThrow: boolean;
 }
 
 const Main = (props: MainProps) => {
-  const { city, tempType } = props;
+  const { city, tempType, shouldThrow } = props;
 
   const infoData = useWeather(city, tempType);
   const info = infoData.info;
   const infoIsLoading = infoData.isLoading;
   const infoError = infoData.error;
+
+  if (shouldThrow) throw new Error('[444] Страница упала! Они уже идут! Бегите!');
 
   return (
     <main className="main">

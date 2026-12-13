@@ -5,10 +5,11 @@ interface HeaderProps {
   onSearch?: (query: string) => void;
   isFahrenheit: boolean;
   changeFahrenheit?: () => void;
+  onCrash?: () => void;
 }
 
 const Header = (props: HeaderProps) => {
-  const { onSearch, isFahrenheit, changeFahrenheit } = props;
+  const { onSearch, isFahrenheit, changeFahrenheit, onCrash } = props;
 
   const tempaBtnText = isFahrenheit ? '°F' : '°C';
 
@@ -18,7 +19,9 @@ const Header = (props: HeaderProps) => {
       <Button className="change_temp__button" onClick={changeFahrenheit}>
         {tempaBtnText}
       </Button>
-      <Button className="error__button">Error</Button>
+      <Button className="error__button" onClick={onCrash}>
+        Error
+      </Button>
     </header>
   );
 };

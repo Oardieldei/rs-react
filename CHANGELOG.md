@@ -234,6 +234,14 @@
 - **Concepts explained:** coverage gates per metric; behavior tests (RTL + userEvent) vs implementation details; no real network in tests.
 - **TODO:** Student picks mocking level/order, then writes tests slice by slice: reducer+builder → api (fetch mock) → hooks (renderHook) → components (RTL) → boundary.
 
+## 2026-12-14 — Unit tests complete; coverage gates passed (Feature 8)
+
+- **Did:** Student wrote the full test suite (71 tests, 15 files): reducer + `toSavedLocation` (pure logic, incl. eviction invariant caught by the >5 test), api layer with stubbed `fetch` (success/`!ok`/not-found/units-in-URL/Cyrillic encoding) and module mocks for `getFullInfo`, hooks via `renderHook` (`useLocalStorage`: read/write/corrupt-JSON fallback; `useWeather`/`useRefetch`: loading/success/error/stale-ignore), components via RTL (`Search`, `SavedCity`, `Header`/`Main` states, `ErrorBoundary` fallback+reset, `Page` integration). Final coverage: statements 96.42%, lines 97.45%, branches 85.05%, functions 92.45% — all Feature 8 gates passed (≥80% statements/lines, ≥50% branches/functions). Lint shows warnings only (long test functions, require-await in mocks); format clean; build green.
+- **Options considered:** Mocking level decided per-file as issues arose (fetch stubs for api units, module mocks for orchestration/hooks) — student's stated approach ("решать вопросы по мере появления").
+- **Decision & justification:** Student targeted the task minimum ("исходить из необходимого покрытия по заданию") and exceeded it; eviction >5 test drove the reducer fix to restore the ≤5 invariant.
+- **Concepts explained:** fetch stubbing (`vi.stubGlobal` + response literals), `renderHook` testing, behavior assertions via RTL roles, ignore-branch coverage via stale-response tests.
+- **TODO:** Push. Remaining submission items: styling pass (optional polish, e.g. weathercode words), deploy (required — −20 if missing), PR into `functional-components`.
+
 ## 2026-12-14 — Requirements audit: logic complete except tests/deploy
 
 - **Did:** Cross-checked implementation against `docs/TASK.md` (logic only; tests/styles excluded by student). Verified by grep: no `any`/`ts-ignore`, exactly one class component (`ErrorBoundary`). Smoke test passes.

@@ -31,7 +31,7 @@ const Page = () => {
         changeFahrenheit={changeFahrenheitFlag}
         onCrash={() => setShouldThrow(true)}
       />
-      <Main city={query} tempType={fahrenheit} shouldThrow={shouldThrow} />
+      <Main city={query} tempType={fahrenheit} shouldThrow={shouldThrow} dispatch={dispatch} />
       <Saves savedCities={savedCities} dispatch={dispatch} />
     </ErrorBoundary>
   );

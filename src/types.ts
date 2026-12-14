@@ -11,3 +11,13 @@ export interface SavedLocation {
   status: Status;
   error?: string;
 }
+
+export interface WeatherInfo {
+  name: string;
+  country: string;
+  temperature: number;
+  windspeed: number;
+  weathercode: number;
+  latitude: number;
+  longitude: number;
+}

@@ -1,15 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getFullInfo } from '../api/getFullInfo';
-
-interface WeatherInfo {
-  name: string;
-  country: string;
-  temperature: number;
-  windspeed: number;
-  weathercode: number;
-  latitude: number;
-  longitude: number;
-}
+import type { WeatherInfo } from '../types';
 
 const useWeather = (city: string, tempType: boolean) => {
   const [info, setInfo] = useState<WeatherInfo | null>(null);

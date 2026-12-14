@@ -249,3 +249,11 @@
 - **Decision & justification:** n/a — audit. Findings: F2 layout/search/units selector ✓ (units apply to search, stored per-location); F3 fetch in units + loading indicator + human-readable errors with clean console ✓ (boundary logging is the required exception); F4 add/remove/refetch + fixed `SavedLocation` shape + pure `useReducer` ✓; F5 `useLocalStorage` persistence ✓; F6 search + per-item refetch via `useEffect` with ignore-cleanup ✓; F7 boundary class + fallback + test button + logging ✓. Known display simplification: weathercode shown as a number (word mapping belongs to the styling pass).
 - **Concepts explained:** n/a — audit.
 - **TODO:** Unit tests (Feature 8, coverage gate), styling pass, deploy + PR into `functional-components`.
+
+## 2026-12-14 — Deploy to GitHub Pages via GitHub Actions
+
+- **Did:** Added `base: '/rs-react/'` to `vite.config.ts`; created `.github/workflows/deploy.yml` (trigger: push to `functional-components_oardieldei` + `workflow_dispatch`; `pnpm install --frozen-lockfile` → `pnpm build` → upload `dist` artifact → deploy Pages); added favicon link in `index.html`. Verified locally: build green, asset paths in `dist/index.html` under `/rs-react/`, coverage gates passed; format check still red on `index.html`/`deploy.yml` (fix pending).
+- **Options considered:** GitHub Pages via GitHub Actions vs other static hosting — task requires a public deploy linked from the PR; criteria: free, native to the repo, build runs in CI.
+- **Decision & justification:** GitHub Pages (via GitHub Actions) — student chose it "чтобы начать работать с gh actions и проверить, как собирается сборка при деплое на гитхабе".
+- **Concepts explained:** Vite `base` for a project subpath on GitHub Pages; Actions pipeline: checkout → setup-node/pnpm → install → build → upload artifact → deploy-pages.
+- **TODO:** `pnpm format:fix`, commit, push; Settings → Pages → Source: GitHub Actions; verify deployed site; PR into `functional-components` with the deploy link.

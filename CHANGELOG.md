@@ -169,3 +169,27 @@
 - **Decision & justification:** Unchanged (whole-app boundary, heal-in-place). Student independently dropped the redundant fallback button after seeing it would do nothing.
 - **Concepts explained:** boundary catches only descendants; two distinct states (`shouldThrow` in Page vs `hasError` in class); children unmount on catch, ancestor state survives.
 - **TODO:** `pnpm format:fix`, commit, push. Next: saved-locations slice (Feature 4) with logged `useReducer` + `useLocalStorage` hook; tests still deferred by student.
+
+## 2026-12-13 — Saved-locations design choices (Feature 4/5)
+
+- **Did:** Student added a (not yet wired) save button in `Main` shown on successful weather. Design choices recorded before implementation.
+- **Options considered:** Refresh policy on load: show cached weather + manual per-item refresh vs auto-refetch all on load. Task places no limit on saved count (checked `docs/TASK.md`); duplicates policy open.
+- **Decision & justification:** Student chose cache-first ("лучше кэш, чем спамить запросами к серверу") — cached `weather` with `fetchedAt` shown after reload, refreshed per item on demand. Cap: maximum 5 saved cities ("чтобы не париться с версткой"). Re-saving an existing city updates its entry instead of duplicating.
+- **Concepts explained:** localStorage stores the list (identity: name/coords/units); weather inside is a stale-able cache keyed by `fetchedAt`; task imposes no count limit.
+- **TODO:** Implementation order: add latitude/longitude to assembled weather object → `useLocalStorage` hook → `useReducer` collection state in `Page` (with cap/dedupe in reducer) → wire save button → list UI with remove/refetch; tests still deferred.
+
+## 2026-12-13 — Reducer built; cap policy revised to evict-oldest
+
+- **Did:** Student added latitude/longitude to the assembled weather object, built `useLocalStorage` (generic; review fixed literal `'key'` read, stringified fallback, missing export — student to finish those fixes), created shared `src/types.ts`, and wrote `savedReducer` with five actions (add/remove/refetchStart/refetchSuccess/refetchError). Verified: lint clean, typecheck/build pass. Review caught and student fixed: dedupe check must precede eviction (updating an existing city must not evict), and eviction must be pure (`slice(1)`, not mutating `state.shift()`).
+- **Options considered:** Full-list policy revised by student: silent ignore when full → evict-oldest (first) when adding a new city beyond 5. Reducer purity: id/timestamp enter via action payload from outside, keeping the reducer pure/testable.
+- **Decision & justification:** Student chose evict-oldest — silent refusal would make saving "просто не работать" with no feedback. Dedupe by name updates the existing entry preserving its `id`.
+- **Concepts explained:** reducer purity (no mutation, no clock/randomness inside); immutability via map/filter/slice; functional setter pattern needed to combine `useReducer` logic with the storage hook.
+- **TODO:** Extend `useLocalStorage` setter to functional updates (mirror `useState`, so Page can do `setSaved(prev => savedReducer(prev, action))`); wire state in `Page`, save button dispatch, `Saves` list UI with remove/refetch + per-item effects; tests still deferred.
+
+## 2026-12-14 — Saved list wired: storage, reducer, render + remove (intermediate)
+
+- **Did:** Student finished `useLocalStorage` (lazy initializer with try/catch parse, functional setter `(v | (prev => v))` mirroring `useState`, writes JSON on set), wired collection state in `Page` (`useLocalStorage<SavedLocation[]>` + `dispatch = action => setSaved(prev => savedReducer(prev, action))`), passed `savedCities`/`dispatch` to `Saves`, and built the extracted `SavedCity` row component (name, cached temp with per-item unit suffix, status text, working remove button). Verified at last check: typecheck/build and lint clean (format needs `pnpm format:fix` before commit).
+- **Options considered:** none new — implementation of logged decisions; review fixes en route: hook initializer must read by variable `key` (not literal `'key'`) and fall back to the value itself (not its stringified form); dispatch prop type reused as `(action: Action) => void` in both `Saves` and `SavedCity`; list `key` belongs in the `map`, not inside the row component; status text indexed by `status`, error text shown separately.
+- **Decision & justification:** Unchanged (cache-first, cap 5 evict-oldest, dedupe-update by name preserving `id`). Student's understanding of the update chain confirmed: events flow up (button → dispatch), data flows down (props from `Page`), one state holder.
+- **Concepts explained:** functional-updater setter pattern; `key` identity in lists; props-down/events-up data flow; effects of re-render cascade on reference change.
+- **TODO:** Wire Main's save button to dispatch `add` (build `SavedLocation` from current weather: fresh id, coords, current units, weather snapshot with `fetchedAt`); per-item refetch button + effect (dispatch start/success/error); then `pnpm format:fix`, commit, push; tests still deferred.

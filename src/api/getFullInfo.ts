@@ -18,6 +18,8 @@ export async function getFullInfo(city: string, tempType: boolean) {
     temperature: weather.temperature,
     windspeed: weather.windspeed,
     weathercode: weather.weathercode,
+    latitude: place.latitude,
+    longitude: place.longitude,
   };
 
   return fullInfo;

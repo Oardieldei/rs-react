@@ -1,4 +1,5 @@
 import useWeather from '../hooks/useWeather';
+import Button from './Button';
 
 interface MainProps {
   city: string;
@@ -28,6 +29,7 @@ const Main = (props: MainProps) => {
           <p>Это температура {info.temperature}</p>
           <p>Еще есть скорость ветра {info.windspeed}</p>
           <p>Ну и код погоды {info.weathercode}</p>
+          <Button>Сохранить город</Button>
         </>
       )}
       {!infoIsLoading && !infoError && !info && <p>Введите город в поиске...</p>}

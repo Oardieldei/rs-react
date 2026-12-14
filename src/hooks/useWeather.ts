@@ -7,6 +7,8 @@ interface WeatherInfo {
   temperature: number;
   windspeed: number;
   weathercode: number;
+  latitude: number;
+  longitude: number;
 }
 
 const useWeather = (city: string, tempType: boolean) => {

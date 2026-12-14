@@ -257,3 +257,11 @@
 - **Decision & justification:** GitHub Pages (via GitHub Actions) — student chose it "чтобы начать работать с gh actions и проверить, как собирается сборка при деплое на гитхабе".
 - **Concepts explained:** Vite `base` for a project subpath on GitHub Pages; Actions pipeline: checkout → setup-node/pnpm → install → build → upload artifact → deploy-pages.
 - **TODO:** `pnpm format:fix`, commit, push; Settings → Pages → Source: GitHub Actions; verify deployed site; PR into `functional-components` with the deploy link.
+
+## 2026-12-14 — Deploy switched to the course Pages workflow; own workflow removed
+
+- **Did:** Removed own `.github/workflows/deploy.yml` and `base: '/rs-react/'` from `vite.config.ts`. The own workflow published only its `dist` as the whole Pages site, overwriting the course multi-module site (root served the app, `/functional-components/` returned 404). Deployment now relies on the course `pages.yml` (on `main`): after green CI on `functional-components_*` branches it builds the module with `--base=/rs-react/functional-components/`, saves it into the `pages-builds` branch (`site/functional-components`), and publishes the accumulated site.
+- **Options considered:** (A) remove own workflow, rely on the course `pages.yml`; (B) keep own workflow but adapt it to the `pages-builds` structure with `base: '/rs-react/functional-components/'`; (C) deploy to separate hosting (Netlify/Vercel). Criteria: multi-module single-site structure, live link required in PR, risk of overwriting other modules, student's learning goal with Actions.
+- **Decision & justification:** Variant A — student: "С Actions я уже немного разобрался и деплой прошел, а теперь сделаем так, как изначально нужно было по заданию, лишнее уберем".
+- **Concepts explained:** one Pages deployment replaces the entire site, so two publishers conflict; course split of save-to-`pages-builds` and publish-accumulated-site; `--base` CLI override beats config `base`.
+- **TODO:** commit + push; wait for CI → course `workflow_run` publish; verify `https://oardieldei.github.io/rs-react/functional-components/`; put that link in the PR.

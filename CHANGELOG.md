@@ -225,3 +225,19 @@
 - **Decision & justification:** Unchanged; student chose to do the polish to "учиться писать правильно".
 - **Concepts explained:** `useCallback` memoizes function identity until deps change; effect deps must list everything the effect reads.
 - **TODO:** `pnpm format:fix`, commit, push. Remaining: unit tests (Feature 8), styling, deploy, PR.
+
+## 2026-12-14 — Test scope measured; strategy decision pending
+
+- **Did:** Measured coverage baseline with only the starter smoke test: statements 32.72% (165 total), lines 34.19%, branches 16.85%, functions 25% — all below Feature 8 gates (statements ≥80%, others ≥50%). Zero-coverage areas: all `src/api`, `src/reducer`, `useRefetch`, `SavedCity` at 9%.
+- **Options considered:** Mocking level: fetch-level mocks (tests URL building/ok-checks; more setup) vs api-module mocks via `vi.mock` (simpler for hook/component tests). Order: pure logic first (reducer, builders, api) for fastest coverage vs components first.
+- **Decision & justification:** Unresolved (not student's call) — presented to student; choice recorded when made.
+- **Concepts explained:** coverage gates per metric; behavior tests (RTL + userEvent) vs implementation details; no real network in tests.
+- **TODO:** Student picks mocking level/order, then writes tests slice by slice: reducer+builder → api (fetch mock) → hooks (renderHook) → components (RTL) → boundary.
+
+## 2026-12-14 — Requirements audit: logic complete except tests/deploy
+
+- **Did:** Cross-checked implementation against `docs/TASK.md` (logic only; tests/styles excluded by student). Verified by grep: no `any`/`ts-ignore`, exactly one class component (`ErrorBoundary`). Smoke test passes.
+- **Options considered:** n/a — audit.
+- **Decision & justification:** n/a — audit. Findings: F2 layout/search/units selector ✓ (units apply to search, stored per-location); F3 fetch in units + loading indicator + human-readable errors with clean console ✓ (boundary logging is the required exception); F4 add/remove/refetch + fixed `SavedLocation` shape + pure `useReducer` ✓; F5 `useLocalStorage` persistence ✓; F6 search + per-item refetch via `useEffect` with ignore-cleanup ✓; F7 boundary class + fallback + test button + logging ✓. Known display simplification: weathercode shown as a number (word mapping belongs to the styling pass).
+- **Concepts explained:** n/a — audit.
+- **TODO:** Unit tests (Feature 8, coverage gate), styling pass, deploy + PR into `functional-components`.

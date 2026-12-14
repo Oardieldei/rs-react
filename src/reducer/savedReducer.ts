@@ -18,7 +18,8 @@ export function savedReducer(state: SavedLocation[], action: Action): SavedLocat
           item.name === action.item.name ? { ...item, ...action.item, id: item.id } : item,
         );
       }
-      const trimmed = state.length >= 5 ? state.slice(1) : state;
+      let trimmed = state;
+      while (trimmed.length >= 5) trimmed = trimmed.slice(1);
       return [...trimmed, action.item];
     }
     case 'refetchStart':

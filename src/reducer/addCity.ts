@@ -8,7 +8,7 @@ export function toSavedLocation(info: WeatherInfo, isFahrenheit: boolean): Saved
     longitude: info.longitude,
     units: isFahrenheit ? 'imperial' : 'metric',
     weather: { tempC: info.temperature, code: info.weathercode, fetchedAt: Date.now() },
-    status: 'success',
+    status: 'idle',
   };
 
   return result;

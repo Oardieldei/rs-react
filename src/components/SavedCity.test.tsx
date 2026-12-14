@@ -87,7 +87,7 @@ describe('SavedCity', () => {
       />,
     );
 
-    expect(screen.getByText('Загружено из кеша')).toBeInTheDocument();
+    expect(screen.getByText('Не обновлялось')).toBeInTheDocument();
   });
 
   it('renders error status and error message', () => {

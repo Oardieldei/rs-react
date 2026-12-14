@@ -9,7 +9,7 @@ const ErrorScreen = (props: ErrerProps) => {
 
   return (
     <>
-      <p>Кошмарная ошибка!</p>
+      <p>Запланированная ошибка!</p>
       <Button onClick={() => resetPage()}>Пофиксить</Button>
     </>
   );

@@ -20,7 +20,7 @@ const SavedCity = (props: SavedProps) => {
   }
 
   const statustext = {
-    idle: 'Загружено из кеша',
+    idle: 'Не обновлялось',
     loading: 'Обновление...',
     success: 'Обновлено',
     error: 'Ошибка!',
@@ -31,15 +31,18 @@ const SavedCity = (props: SavedProps) => {
     <div className={className}>
       <p className="saves__item_name">{savedCity.name}</p>
       <p className="saves__item_tempa">{tempaValue}</p>
-      <p className="saves__item_error">{statustext[savedCity.status]}</p>
+      <p className="saves__item_status">{statustext[savedCity.status]}</p>
       {savedCity.error && <p className="saves__item_error">{statustext.errorText}</p>}
       <Button
         onClick={() => dispatch({ type: 'refetchStart', id: savedCity.id })}
         disabled={savedCity.status === 'loading'}
+        className="btn__update"
       >
         Обновить
       </Button>
-      <Button onClick={() => dispatch({ type: 'remove', id: savedCity.id })}>Удалить</Button>
+      <Button onClick={() => dispatch({ type: 'remove', id: savedCity.id })} className="btn_delete">
+        Удалить
+      </Button>
     </div>
   );
 };

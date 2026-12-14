@@ -6,7 +6,7 @@ describe('ErrorScreen', () => {
   it('renders error message and fix button', () => {
     render(<ErrorScreen resetPage={vi.fn()} />);
 
-    expect(screen.getByText('Кошмарная ошибка!')).toBeInTheDocument();
+    expect(screen.getByText('Запланированная ошибка!')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Пофиксить' })).toBeInTheDocument();
   });
 

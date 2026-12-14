@@ -15,7 +15,7 @@ describe('toSavedLocation', () => {
     expect(result.name).toBe('Moscow');
     expect(result.weather?.tempC).toBe(5);
     expect(result.weather?.code).toBe(61);
-    expect(result.status).toBe('success');
+    expect(result.status).toBe('idle');
   });
 
   it('adds new ID', () => {

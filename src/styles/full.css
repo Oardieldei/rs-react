@@ -1,0 +1,30 @@
+* {
+  font-family: 'Courier New', Courier, monospace;
+}
+
+body {
+  background-color: #adacac;
+}
+
+#root {
+  max-width: 800px;
+  margin: 0 auto;
+  min-height: 100vh;
+  border-right: 1px solid black;
+  border-left: 1px solid black;
+  padding: 30px;
+  background-color: #fff;
+  box-shadow: 0 0 10px 10px rgb(142, 142, 142);
+}
+
+.button {
+  padding: 5px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+  background-color: #ff8686;
+  transition: 0.3s;
+
+  &:hover {
+    background-color: #ffafaf;
+  }
+}

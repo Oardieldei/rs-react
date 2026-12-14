@@ -193,3 +193,35 @@
 - **Decision & justification:** Unchanged (cache-first, cap 5 evict-oldest, dedupe-update by name preserving `id`). Student's understanding of the update chain confirmed: events flow up (button → dispatch), data flows down (props from `Page`), one state holder.
 - **Concepts explained:** functional-updater setter pattern; `key` identity in lists; props-down/events-up data flow; effects of re-render cascade on reference change.
 - **TODO:** Wire Main's save button to dispatch `add` (build `SavedLocation` from current weather: fresh id, coords, current units, weather snapshot with `fetchedAt`); per-item refetch button + effect (dispatch start/success/error); then `pnpm format:fix`, commit, push; tests still deferred.
+
+## 2026-12-14 — Save flow wired (add from Main)
+
+- **Did:** Student built `toSavedLocation(info, isFahrenheit)` in `src/reducer/addCity.ts` (fresh UUID, coords from `WeatherInfo`, units derived from the flag, weather snapshot `{tempC, code, fetchedAt}`, status `success`), moved `WeatherInfo` into shared `src/types.ts` (without the stray `tempType` field), and wired Main's «Сохранить город» button to `dispatch({type:'add', ...})` via a `dispatch` prop from `Page`. Verified: typecheck/build and lint clean. Save path now end-to-end: search → weather → save → reducer (dedupe/cap) → `Page` state → `localStorage` → row in `Saves`.
+- **Options considered:** assembly inline in `Main` vs separate pure builder function — student chose separate function (cleaner `Main`, testable). `tempC` stores the fetched temperature as-is; the °C/°F suffix at render comes from the item's own `units`.
+- **Decision & justification:** Unchanged (cache-first, evict-oldest cap 5, dedupe by name). Minor cleanup owed: drop the dummy `error: ''` field in the builder (absent field is correct).
+- **Concepts explained:** pure builder injecting impure bits (UUID, clock) before dispatch keeps the reducer pure; type annotation on the result object prevents literal widening (`string` vs `Status`).
+- **TODO:** Per-item refetch: button in `SavedCity` dispatches `refetchStart`; effect on `status==='loading'` fetches weather by stored coords/units (no geocoding) and dispatches success/error — Feature 6 pattern. Then `pnpm format:fix` + commit/push. Remaining overall: unit tests (Feature 8, coverage gate currently red), styling, deploy, PR.
+
+## 2026-12-14 — Per-item refetch: separate hook chosen
+
+- **Did:** Decision recorded; implementation next. Explained the refetch chain (button → `refetchStart` → status `loading` → effect fetches by stored coords → success/error dispatch) and that per-item refetch must run through `useEffect` per Feature 6 (async click handler alone is not compliant).
+- **Options considered:** effect inline in `SavedCity` vs separate custom hook `useRefetch` encapsulating the effect. Criteria: component size/simplicity now vs modularity/testability.
+- **Decision & justification:** Student chose the separate hook — "буду учиться модульности".
+- **Concepts explained:** effect keyed on `status` transition to `loading`; guard-return for other statuses; ignore-flag reuse; units boolean derived from `item.units`; missing `current_weather` treated as an error result.
+- **TODO:** Student implements `useRefetch` + «Обновить» button (disabled while loading); then format/commit/push; tests (Feature 8) remain the big outstanding block.
+
+## 2026-12-14 — Per-item refetch implemented (Feature 6 complete)
+
+- **Did:** Student built `useRefetch(item, dispatch)` hook (effect keyed on `item.id`/`item.status`, guard-return unless `loading`, ignore-flag cleanup, fetches by stored coords with units from `item.units`, dispatches success with fresh snapshot or error), called it from `SavedCity`, added «Обновить» button (`refetchStart`, disabled while loading), and refactored `Button` props to extend `React.ButtonHTMLAttributes` with `...rest` forwarding (so `disabled`/`onClick` pass through). Verified: typecheck/build pass; lint shows only exhaustive-deps warnings in `useRefetch` (non-blocking).
+- **Options considered:** effect inline in `SavedCity` vs separate hook — student chose the hook (recorded earlier). Status line in the row was dropped during fixes (error text still shown); loading is signalled by the disabled button.
+- **Decision & justification:** Unchanged. Student's understanding confirmed: calling `useRefetch(savedCity, dispatch)` at component top wires the hook's effect into the row lifecycle.
+- **Concepts explained:** `...rest` prop forwarding in wrapper components; effect-by-status-transition pattern; exhaustive-deps warnings meaning.
+- **TODO:** `pnpm format:fix`, commit, push. Remaining overall: unit tests (Feature 8 — coverage gate red until then; reducer/hook/Search are the natural first targets), styling pass, deploy + PR.
+
+## 2026-12-14 — useCallback polish; localStorage slice complete
+
+- **Did:** Student stabilized identities to silence exhaustive-deps: `set` in `useLocalStorage` wrapped in `useCallback([key])`, `dispatch` in `Page` wrapped in `useCallback([setSavedCities])`, full deps listed in `useRefetch`. Verified: lint clean (no warnings), typecheck/build pass. One syntax slip fixed en route (missing paren in the `useCallback` arrow params).
+- **Options considered:** n/a — polish; earlier noted as harmless due to the ignore-flag guard.
+- **Decision & justification:** Unchanged; student chose to do the polish to "учиться писать правильно".
+- **Concepts explained:** `useCallback` memoizes function identity until deps change; effect deps must list everything the effect reads.
+- **TODO:** `pnpm format:fix`, commit, push. Remaining: unit tests (Feature 8), styling, deploy, PR.

@@ -1,6 +1,7 @@
 import type { SavedLocation } from '../types';
 import Button from './Button';
 import type { Action } from '../reducer/savedReducer';
+import { useRefetch } from '../hooks/useRefetch';
 
 interface SavedProps {
   savedCity: SavedLocation;
@@ -10,6 +11,8 @@ interface SavedProps {
 
 const SavedCity = (props: SavedProps) => {
   const { savedCity, className, dispatch } = props;
+  useRefetch(savedCity, dispatch);
+
   let tempaValue = 'Ошибка загрузки погоды';
   if (savedCity.weather) {
     tempaValue = String(savedCity.weather.tempC);
@@ -28,8 +31,14 @@ const SavedCity = (props: SavedProps) => {
     <div className={className}>
       <p className="saves__item_name">{savedCity.name}</p>
       <p className="saves__item_tempa">{tempaValue}</p>
-      <p className="saves__item_error">{statustext.error}</p>
+      <p className="saves__item_error">{statustext[savedCity.status]}</p>
       {savedCity.error && <p className="saves__item_error">{statustext.errorText}</p>}
+      <Button
+        onClick={() => dispatch({ type: 'refetchStart', id: savedCity.id })}
+        disabled={savedCity.status === 'loading'}
+      >
+        Обновить
+      </Button>
       <Button onClick={() => dispatch({ type: 'remove', id: savedCity.id })}>Удалить</Button>
     </div>
   );

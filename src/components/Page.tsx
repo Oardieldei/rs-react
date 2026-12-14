@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import Header from './Header';
 import Main from './Main';
 import Saves from './Saves';
@@ -21,7 +21,10 @@ const Page = () => {
     setFahrenheit(!fahrenheit);
   };
 
-  const dispatch = (action: Action) => setSavedCities((prev) => savedReducer(prev, action));
+  const dispatch = useCallback(
+    (action: Action) => setSavedCities((prev) => savedReducer(prev, action)),
+    [setSavedCities],
+  );
 
   return (
     <ErrorBoundary onReset={() => setShouldThrow(false)}>
